@@ -6,16 +6,16 @@
  * @license   https://opensource.org/licenses/MIT MIT License
  *}
 
-<div class="m4p-atcff">
+<div class="m4p-atcff" id="{$m4p_atcff_anchor|escape:'html':'UTF-8'}">
 	<button type="button" class="btn btn-secondary m4p-atcff__open" data-m4p-atcff-open>
 		<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 14 14" aria-hidden="true"><g stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 12.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1H9L12.5 4v8.5Z"/><path d="m9 6.5-2-2-2 2M7 4.5V10"/></g></svg>
-		{l s='Fill the cart from a file' d='Modules.M4paddtocartfromfile.Shop'}
+		{$m4p_atcff_label|escape:'html':'UTF-8'}
 	</button>
 
 	<div class="m4p-atcff__overlay" data-m4p-atcff-modal hidden>
 		<div class="m4p-atcff__dialog" role="dialog" aria-modal="true" aria-labelledby="m4p-atcff-title">
 			<div class="m4p-atcff__head">
-				<h3 class="m4p-atcff__title" id="m4p-atcff-title">{l s='Fill the cart from a file' d='Modules.M4paddtocartfromfile.Shop'}</h3>
+				<h3 class="m4p-atcff__title" id="m4p-atcff-title">{$m4p_atcff_label|escape:'html':'UTF-8'}</h3>
 				<button type="button" class="m4p-atcff__close" data-m4p-atcff-close aria-label="{l s='Close' d='Modules.M4paddtocartfromfile.Shop'}">&times;</button>
 			</div>
 

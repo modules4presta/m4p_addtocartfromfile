@@ -394,4 +394,19 @@
 
     importer.open();
   });
+
+  // A link to the cart ending in the block's anchor opens the dialog straight away.
+  function openFromHash() {
+    var root = document.querySelector('.m4p-atcff[id]');
+    if (!root || window.location.hash !== '#' + root.id) {
+      return;
+    }
+    if (!importer || !document.body.contains(importer.modal)) {
+      importer = new Importer(root);
+    }
+    importer.open();
+  }
+
+  window.addEventListener('hashchange', openFromHash);
+  openFromHash();
 })();

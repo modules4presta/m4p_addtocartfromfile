@@ -94,6 +94,14 @@
         <source>Back to list</source>
         <target>Powrót do listy</target>
       </trans-unit>
+      <trans-unit id="930800441b7ceea300e3cb6f6a264b71">
+        <source>Button label</source>
+        <target state="final">Napis na przycisku</target>
+      </trans-unit>
+      <trans-unit id="ca30033fe32c689146167c1f36e46c91">
+        <source>Also the title of the import window and of the links to it. Empty: "Quick order".</source>
+        <target state="final">Także tytuł okna importu i linków do niego. Puste – „Szybkie zamówienie”.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -4,6 +4,22 @@ All notable changes to this module are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the module uses
 [semantic versioning](https://semver.org/).
 
+## [2.2.0] - 2026-12-04
+
+### Added
+
+- Button label per language in the configuration (empty: "Quick order"); it also titles the import window.
+- The block in the cart has the id `m4p-quick-order`; a link to the cart ending in `#m4p-quick-order` opens the
+  import window.
+- Widget for headers and menus: `{widget_block name='m4p_addtocartfromfile'}` gives the theme `$m4p_quick_order`
+  (address and label), empty while the import is off; `{widget name='m4p_addtocartfromfile'}` prints a plain link.
+- `upgrade/upgrade-2.2.0.php` creates the label setting, empty in every language. It adds no table and keeps the
+  other saved settings.
+
+### Changed
+
+- Stylesheet and script are registered with their modification time as the version.
+
 ## [2.1.0] - 2026-10-21
 
 ### Added
