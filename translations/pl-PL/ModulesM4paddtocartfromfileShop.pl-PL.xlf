@@ -158,6 +158,10 @@
         <source>Back to the cart</source>
         <target>Powrót do koszyka</target>
       </trans-unit>
+      <trans-unit id="5c1e46c7bf74e65d9b5274dc767d8524">
+        <source>Quick order</source>
+        <target state="final">Szybkie zamówienie</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -12,8 +12,16 @@ if (!defined('_PS_VERSION_')) {
     exit;
 }
 
-class m4p_addtocartfromfile extends Module
+use PrestaShop\PrestaShop\Core\Module\WidgetInterface;
+
+class m4p_addtocartfromfile extends Module implements WidgetInterface
 {
+    /** Id of the block in the cart; a link to the cart with this anchor opens the import dialog. */
+    const ANCHOR = 'm4p-quick-order';
+
+    /** Button label per language; empty takes the translated default. */
+    const LABEL_KEY = 'M4P_ADDTOCARTFROMFILE_LABEL';
+
     const CONFIG_KEYS = [
         'M4P_ADDTOCARTFROMFILE_ACTIVE',
         'M4P_ADDTOCARTFROMFILE_CSV',
@@ -44,7 +52,7 @@ class m4p_addtocartfromfile extends Module
     {
         $this->name = 'm4p_addtocartfromfile';
         $this->tab = 'front_office_features';
-        $this->version = '2.1.0';
+        $this->version = '2.2.0';
         $this->author = 'Modules4Presta';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = ['min' => '1.7.6.0', 'max' => _PS_VERSION_];
@@ -62,6 +70,9 @@ class m4p_addtocartfromfile extends Module
         foreach (self::DEFAULTS as $key => $value) {
             Configuration::updateValue($key, $this->legacyValue($key, $value));
         }
+        if (!Configuration::hasKey(self::LABEL_KEY)) {
+            Configuration::updateValue(self::LABEL_KEY, '');
+        }
 
         return parent::install()
             && $this->registerHook('actionFrontControllerSetMedia')
@@ -73,6 +84,7 @@ class m4p_addtocartfromfile extends Module
         foreach (self::CONFIG_KEYS as $key) {
             Configuration::deleteByName($key);
         }
+        Configuration::deleteByName(self::LABEL_KEY);
 
         return parent::uninstall();
     }
@@ -126,6 +138,11 @@ class m4p_addtocartfromfile extends Module
                 Configuration::updateValue('M4P_ADDTOCARTFROMFILE_XLS', $xls);
                 Configuration::updateValue('M4P_ADDTOCARTFROMFILE_MAX_ROWS', (int) $maxRows);
                 Configuration::updateValue('M4P_ADDTOCARTFROMFILE_MODULE_CSS', (int) Tools::getValue('M4P_ADDTOCARTFROMFILE_MODULE_CSS', 0));
+                $labels = [];
+                foreach (Language::getLanguages(false) as $language) {
+                    $labels[(int) $language['id_lang']] = trim(strip_tags((string) Tools::getValue(self::LABEL_KEY . '_' . (int) $language['id_lang'], '')));
+                }
+                Configuration::updateValue(self::LABEL_KEY, $labels);
 
                 Tools::redirectAdmin($this->context->link->getAdminLink('AdminModules') . '&configure=' . $this->name . '&conf=6');
             }
@@ -165,6 +182,13 @@ class m4p_addtocartfromfile extends Module
                     'is_bool' => true,
                     'desc' => $this->trans('Turns the button under the cart on and off.', [], 'Modules.M4paddtocartfromfile.Admin'),
                     'values' => $switchValues,
+                ],
+                [
+                    'type' => 'text',
+                    'label' => $this->trans('Button label', [], 'Modules.M4paddtocartfromfile.Admin'),
+                    'name' => self::LABEL_KEY,
+                    'lang' => true,
+                    'desc' => $this->trans('Also the title of the import window and of the links to it. Empty: "Quick order".', [], 'Modules.M4paddtocartfromfile.Admin'),
                 ],
                 [
                     'type' => 'switch',
@@ -228,7 +252,13 @@ class m4p_addtocartfromfile extends Module
         foreach (self::CONFIG_KEYS as $key) {
             $fieldsValue[$key] = Tools::getValue($key, Configuration::get($key));
         }
+        foreach (Language::getLanguages(false) as $language) {
+            $idLang = (int) $language['id_lang'];
+            $fieldsValue[self::LABEL_KEY][$idLang] = Tools::getValue(self::LABEL_KEY . '_' . $idLang, (string) Configuration::get(self::LABEL_KEY, $idLang));
+        }
 
+        $helper->default_form_language = (int) Configuration::get('PS_LANG_DEFAULT');
+        $helper->allow_employee_form_lang = (int) Configuration::get('PS_BO_ALLOW_EMPLOYEE_FORM_LANG');
         $helper->tpl_vars = [
             'fields_value' => $fieldsValue,
             'languages' => $this->context->controller->getLanguages(),
@@ -259,13 +289,13 @@ class m4p_addtocartfromfile extends Module
             $this->context->controller->registerStylesheet(
                 'module-m4p-addtocartfromfile',
                 'modules/' . $this->name . '/views/css/main.css',
-                ['media' => 'all', 'priority' => 150]
+                ['media' => 'all', 'priority' => 150, 'version' => (string) filemtime(__DIR__ . '/views/css/main.css')]
             );
         }
         $this->context->controller->registerJavascript(
             'module-m4p-addtocartfromfile',
             'modules/' . $this->name . '/views/js/main.js',
-            ['position' => 'bottom', 'priority' => 150]
+            ['position' => 'bottom', 'priority' => 150, 'version' => (string) filemtime(__DIR__ . '/views/js/main.js')]
         );
 
         Media::addJsDef([
@@ -307,6 +337,42 @@ class m4p_addtocartfromfile extends Module
         ];
     }
 
+    /** The configured button label in the current language, or the translated default. */
+    protected function label()
+    {
+        $label = trim((string) Configuration::get(self::LABEL_KEY, (int) $this->context->language->id));
+
+        return $label !== '' ? $label : $this->trans('Quick order', [], 'Modules.M4paddtocartfromfile.Shop');
+    }
+
+    /** Address of the cart that opens the import dialog. */
+    protected function quickOrderUrl()
+    {
+        return $this->context->link->getPageLink('cart', true, null, ['action' => 'show']) . '#' . self::ANCHOR;
+    }
+
+    /**
+     * Link to the import for headers and menus: {widget_block name='m4p_addtocartfromfile'} gives the theme
+     * $m4p_quick_order (url, label), empty while the import is turned off.
+     */
+    public function getWidgetVariables($hookName, array $configuration)
+    {
+        return [
+            'm4p_quick_order' => $this->isActive() ? ['url' => $this->quickOrderUrl(), 'label' => $this->label()] : [],
+        ];
+    }
+
+    public function renderWidget($hookName, array $configuration)
+    {
+        $link = $this->getWidgetVariables($hookName, $configuration)['m4p_quick_order'];
+        if (!$link) {
+            return '';
+        }
+
+        return '<a class="m4p-atcff-link" href="' . htmlspecialchars($link['url'], ENT_QUOTES, 'UTF-8') . '">'
+            . htmlspecialchars($link['label'], ENT_QUOTES, 'UTF-8') . '</a>';
+    }
+
     public function hookDisplayShoppingCartFooter()
     {
         if (!$this->isActive()) {
@@ -326,6 +392,8 @@ class m4p_addtocartfromfile extends Module
             'm4p_atcff_example' => __PS_BASE_URI__ . 'modules/' . $this->name . '/views/example-import.csv',
             'm4p_atcff_csv' => (bool) Configuration::get('M4P_ADDTOCARTFROMFILE_CSV'),
             'm4p_atcff_xls' => (bool) Configuration::get('M4P_ADDTOCARTFROMFILE_XLS'),
+            'm4p_atcff_label' => $this->label(),
+            'm4p_atcff_anchor' => self::ANCHOR,
         ]);
 
         return $this->display(__FILE__, 'views/templates/hook/import.tpl');

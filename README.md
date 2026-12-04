@@ -48,13 +48,13 @@ Turning the module off hides the button and changes nothing else; uninstalling i
 | Multistore | Compatible — products are resolved per shop |
 | Themes | Works with any theme and one-page checkouts that re-render the cart — no template overrides required |
 
-The module overrides no core class and creates no database table. It stores five settings in `ps_configuration` and removes them when uninstalled.
+The module overrides no core class and creates no database table. It stores six settings in `ps_configuration` and removes them when uninstalled.
 
 ## Installation
 
 1. Upload and install the module from **Modules → Module Manager**.
 2. Open its configuration and decide which file formats you accept and how many rows one import may carry.
-3. Open the cart page as a customer — the **Fill the cart from a file** button sits under the cart summary.
+3. Open the cart page as a customer — the **Quick order** button (label set in the configuration) sits under the cart summary.
 
 If the button does not appear, check that the module is enabled in its own configuration as well as installed, and that at least one file format is switched on. With both formats off there is nothing a customer could upload, so the button stays hidden.
 
@@ -63,10 +63,24 @@ If the button does not appear, check that the module is enabled in its own confi
 | Setting | Description |
 |---|---|
 | **Show the import button** | Turns the feature on and off without uninstalling it. |
+| **Button label** | Per language; also the title of the import window and of the links to it. Empty: "Quick order". |
 | **Accept CSV files** | Semicolon-separated files. Leave this on — it is the format every ERP can export. |
 | **Accept XLS and XLSX files** | Spreadsheets. Turn it off if you would rather your shop never served the 900 kB parser. |
 | **Rows per import** | How many rows one file may carry. The default of 500 suits most wholesale orders; rows above the limit are skipped and reported to the customer. |
 | **Load module styles** | On by default. Turn it off when your theme styles the button and the dialog itself; the module then loads only its script. |
+
+## Links to the import from other places
+
+The block in the cart has the id `m4p-quick-order`: a link to the cart ending in `#m4p-quick-order` opens the import
+window. A theme can show such a link in its header or menu:
+
+```smarty
+{widget_block name='m4p_addtocartfromfile'}
+  {if $m4p_quick_order}<a href="{$m4p_quick_order.url}">{$m4p_quick_order.label}</a>{/if}
+{/widget_block}
+```
+
+`$m4p_quick_order` is empty while the import is off; `{widget name='m4p_addtocartfromfile'}` prints a plain link.
 
 ## Frequently asked questions
 
